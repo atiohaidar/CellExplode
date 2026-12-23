@@ -17,9 +17,9 @@ const btnCopy = document.getElementById('btn-copy');
 const toast = document.getElementById('toast');
 const tableHeadRow = document.getElementById('table-head-row');
 const tableBody = document.getElementById('table-body');
-const statsBadge = document.getElementById('stats-badge');
-const statOriginalRows = document.getElementById('stat-original-rows');
-const statResultRows = document.getElementById('stat-result-rows');
+const result = document.getElementById('result');
+const btnMenu = document.getElementById('btn-menu');
+const menu = document.getElementById('menu');
 
 // State
 let parsedData = [];
@@ -55,15 +55,23 @@ document.addEventListener('DOMContentLoaded', () => {
     rawInput.value = SAMPLE_DATA;
     delimiterPreset.value = ';';
     customDelimiter.classList.add('hidden');
+    menu.close();
     handleInputUpdate();
   });
 
   btnClear.addEventListener('click', () => {
     rawInput.value = '';
+    menu.close();
     handleInputUpdate();
   });
 
   btnCopy.addEventListener('click', copyToClipboard);
+
+  btnMenu.addEventListener('click', () => menu.showModal());
+  // Click outside the menu content closes it
+  menu.addEventListener('click', (e) => {
+    if (e.target === menu) menu.close();
+  });
 
   handleInputUpdate();
 });
@@ -157,7 +165,7 @@ function updateColumnDropdown() {
   if (parsedData.length === 0) {
     const opt = document.createElement('option');
     opt.value = '0';
-    opt.textContent = 'Kolom 1 (Default)';
+    opt.textContent = 'Kolom 1';
     columnSelect.appendChild(opt);
     return;
   }
@@ -267,18 +275,14 @@ function processData() {
 }
 
 /**
- * Render HTML Table preview & Stats
+ * Render HTML Table preview
  */
 function renderTable() {
   tableHeadRow.innerHTML = '';
   tableBody.innerHTML = '';
 
-  if (processedMatrix.length === 0) {
-    tableHeadRow.innerHTML = '<th>(Belum ada data)</th>';
-    tableBody.innerHTML = '<tr><td class="empty-state">Silakan paste data di kolom input di atas.</td></tr>';
-    statsBadge.classList.add('hidden');
-    return;
-  }
+  result.classList.toggle('hidden', processedMatrix.length === 0);
+  if (processedMatrix.length === 0) return;
 
   const targetColIndex = parseInt(columnSelect.value, 10) || 0;
   const hasHeader = hasHeaderCheckbox.checked;
@@ -302,8 +306,7 @@ function renderTable() {
     const th = document.createElement('th');
     th.textContent = h;
     if (colIdx === targetColIndex) {
-      th.style.backgroundColor = '#e6fffa';
-      th.style.color = '#046c4e';
+      th.classList.add('highlight-col');
       th.title = 'Kolom yang di-split';
     }
     tableHeadRow.appendChild(th);
@@ -312,7 +315,7 @@ function renderTable() {
   // Render Data Rows
   if (dataRows.length === 0) {
     const tr = document.createElement('tr');
-    tr.innerHTML = `<td colspan="${maxCols}" class="empty-state">Hanya ada header, belum ada baris data.</td>`;
+    tr.innerHTML = `<td colspan="${maxCols}" class="empty-state">Belum ada baris data</td>`;
     tableBody.appendChild(tr);
   } else {
     dataRows.forEach(row => {
@@ -329,13 +332,6 @@ function renderTable() {
       tableBody.appendChild(tr);
     });
   }
-
-  // Update Stats
-  const origCount = hasHeader ? Math.max(0, parsedData.length - 1) : parsedData.length;
-  const resCount = dataRows.length;
-  statOriginalRows.textContent = origCount;
-  statResultRows.textContent = resCount;
-  statsBadge.classList.remove('hidden');
 }
 
 /**
@@ -359,7 +355,7 @@ function matrixToTSV(matrix) {
  */
 async function copyToClipboard() {
   if (processedMatrix.length === 0) {
-    alert('Tidak ada data untuk di-copy.');
+    alert('Belum ada data. Paste tabel dulu.');
     return;
   }
 

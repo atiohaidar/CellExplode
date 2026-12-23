@@ -5,119 +5,78 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Cell Exploder & Table Unroller for Excel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Inter:wght@400&family=Nunito:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
 
+  <div class="app">
 
+    <header class="topbar">
+      <h1>Cell Exploder</h1>
+      <button id="btn-copy" class="btn btn-primary" type="button">Copy ke Excel</button>
+      <button id="btn-menu" class="btn btn-icon" type="button" aria-label="Menu" aria-haspopup="dialog">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" /></svg>
+      </button>
+    </header>
 
-  <main class="main-container">
+    <main class="main-container">
 
-    <!-- INPUT SECTION -->
-    <section class="card input-section">
-      <div class="card-header">
-        <h2>1. Input Data Excel</h2>
-        <div class="header-actions">
-          <button id="btn-sample" class="btn btn-secondary btn-sm">Load Contoh Data</button>
-          <button id="btn-clear" class="btn btn-outline btn-sm">Reset Input</button>
-        </div>
-      </div>
-      <div class="card-body">
-        <textarea id="raw-input" placeholder="Paste data tabel dari Excel di sini..."></textarea>
+      <!-- INPUT -->
+      <textarea id="raw-input" aria-label="Data Excel" placeholder="Paste tabel dari Excel di sini"></textarea>
 
-
-      </div>
-    </section>
-
-    <!-- SETTINGS SECTION -->
-    <section class="card settings-section">
-      <div class="card-header">
-        <h2>2. Pengaturan Split (Explode)</h2>
-      </div>
-      <div class="card-body settings-grid">
-
-        <div class="form-group">
-          <label for="delimiter-preset">Karakter Pemisah (Delimiter):</label>
-          <div class="inline-inputs">
-            <select id="delimiter-preset" class="form-control">
-              <option value=";">Titik Koma ( ; )</option>
-              <option value=",">Koma ( , )</option>
-              <option value="|">Pipa ( | )</option>
-              <option value="newline">Baris Baru (Enter / Newline)</option>
-              <option value="custom">Custom</option>
-            </select>
-            <input type="text" id="custom-delimiter" class="form-control hidden" placeholder="Ketik pembatas..."
-              value=";">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="column-select">Pilih Kolom Yang Ingin Di-Split:</label>
-          <select id="column-select" class="form-control">
-            <option value="0">Kolom 1 (Default)</option>
+      <!-- PEMISAH & KOLOM -->
+      <div class="settings">
+        <div class="inline-inputs">
+          <select id="delimiter-preset" class="form-control" aria-label="Karakter pemisah">
+            <option value=";">Titik Koma ( ; )</option>
+            <option value=",">Koma ( , )</option>
+            <option value="|">Pipa ( | )</option>
+            <option value="newline">Baris Baru</option>
+            <option value="custom">Custom</option>
           </select>
-          <span class="help-text">Header kolom terdeteksi dari baris pertama.</span>
+          <input type="text" id="custom-delimiter" class="form-control hidden" aria-label="Pemisah custom" value=";">
         </div>
-
-        <div class="form-group checkboxes">
-          <label class="checkbox-label">
-            <input type="checkbox" id="trim-values" checked>
-            <span>Hapus Spasi Ekstra (Trim Whitespace)</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" id="ignore-empty" checked>
-            <span>Abaikan Hasil Split Kosong</span>
-          </label>
-          <label class="checkbox-label">
-            <input type="checkbox" id="has-header" checked>
-            <span>Baris Pertama Adalah Header (Judul Kolom)</span>
-          </label>
-        </div>
-
+        <select id="column-select" class="form-control" aria-label="Kolom yang di-split">
+          <option value="0">Kolom 1</option>
+        </select>
       </div>
-    </section>
 
-    <!-- RESULT SECTION -->
-    <section class="card result-section">
-      <div class="card-header">
-        <div class="title-with-stats">
-          <h2>3. Hasil Output Tabel</h2>
-          <div id="stats-badge" class="stats-badge hidden">
-            Baris Asli: <strong id="stat-original-rows">0</strong> &nbsp;|&nbsp;
-            Hasil Split: <strong id="stat-result-rows">0</strong> Baris
-          </div>
-        </div>
-        <div class="header-actions">
-          <button id="btn-copy" class="btn btn-primary">Copy ke Excel</button>
-        </div>
+      <!-- HASIL -->
+      <div id="result" class="table-container hidden" tabindex="0" role="region" aria-label="Hasil">
+        <table id="result-table" class="excel-table">
+          <thead>
+            <tr id="table-head-row"></tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
       </div>
-      <div class="card-body">
 
-        <div id="toast" class="toast hidden">Hasil berhasil dicopy ke clipboard! Siap dipaste ke Excel (Ctrl + V).</div>
+    </main>
+  </div>
 
-        <div class="table-wrapper">
-          <div class="table-container">
-            <table id="result-table" class="excel-table">
-              <thead>
-                <tr id="table-head-row">
-                  <th>(Belum ada data)</th>
-                </tr>
-              </thead>
-              <tbody id="table-body">
-                <tr>
-                  <td class="empty-state">Silakan paste data di kolom input di atas.</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
+  <div id="toast" class="toast hidden" role="status">Tersalin, paste ke Excel</div>
 
-      </div>
-    </section>
-
-  </main>
-
+  <!-- MENU: popover di layar lebar, lembar bawah di HP -->
+  <dialog id="menu" class="menu" aria-label="Menu">
+    <div class="menu-body">
+      <button id="btn-sample" class="menu-row" type="button">Contoh data</button>
+      <button id="btn-clear" class="menu-row" type="button">Reset input</button>
+      <hr>
+      <label class="menu-row">Hapus spasi ekstra
+        <span class="switch"><input type="checkbox" id="trim-values" checked><span></span></span>
+      </label>
+      <label class="menu-row">Abaikan hasil kosong
+        <span class="switch"><input type="checkbox" id="ignore-empty" checked><span></span></span>
+      </label>
+      <label class="menu-row">Baris pertama header
+        <span class="switch"><input type="checkbox" id="has-header" checked><span></span></span>
+      </label>
+    </div>
+  </dialog>
 
   <script src="app.js"></script>
 </body>
